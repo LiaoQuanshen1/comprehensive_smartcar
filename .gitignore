@@ -1,0 +1,62 @@
+# Keil MDK-ARM IDE 生成文件
+*.uvguix.*
+*.uvoptx
+*.uvprojx
+
+# CMSIS-Toolbox 构建输出
+tmp/
+out/
+.cmsis/
+
+# CMSIS Run-Time Environment（自动生成）
+RTE/
+
+# 调试配置缓存
+DebugConfig/
+
+# 编译产物
+Output/
+
+# CMake / Ninja 构建中间文件
+CMakeFiles/
+CMakeCache.txt
+cmake_install.cmake
+build.ninja
+.ninja_log
+
+# cbuild 自动生成的索引/描述文件
+*.cbuild-idx.yml
+*.cbuild-pack.yml
+*.cbuild-run.yml
+
+# 工具日志
+uv2csolution.log
+*.build_log.htm
+
+# clangd 缓存
+.clangd
+
+# MDK 编译散落产物
+*.bak
+*.ddk
+*.edk
+*.lst
+*.lnp
+*.mpf
+*.mpj
+*.obj
+*.omf
+*.plg
+*.rpt
+*.__i
+*.crf
+*.o
+*.d
+*.axf
+*.tra
+*.dep
+*.iex
+*.htm
+*.map
+*.dbgconf
+JLinkLog.txt
