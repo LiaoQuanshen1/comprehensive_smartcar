@@ -4,7 +4,7 @@ solution:
   compiler: AC6@6.24.0
   target-types:
     - type: Template
-      device: STM32F103ZE
+      device: STM32F103RC
       optimize: debug
   projects:
     - project: atk_f103.cproject.yml

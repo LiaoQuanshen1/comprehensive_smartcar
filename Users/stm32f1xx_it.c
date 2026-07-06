@@ -23,6 +23,8 @@
 #include "stm32f1xx_hal.h"
 #include "stm32f1xx_it.h"
 #include "./SYSTEM/sys/sys.h"
+
+extern TIM_HandleTypeDef g_tim2_control_handle;
    
 /** @addtogroup STM32F1xx_HAL_Examples
   * @{
@@ -157,6 +159,11 @@ void SysTick_Handler(void)
 /*void PPP_IRQHandler(void)
 {
 }*/
+void TIM2_IRQHandler(void)
+{
+  HAL_TIM_IRQHandler(&g_tim2_control_handle);
+}
+
 
 
 /**
