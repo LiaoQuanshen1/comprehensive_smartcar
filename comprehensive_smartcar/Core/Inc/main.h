@@ -93,10 +93,10 @@ void Error_Handler(void);
 #define MPU_SCL_GPIO_Port GPIOB
 #define MPU_SDA_Pin GPIO_PIN_15
 #define MPU_SDA_GPIO_Port GPIOB
-#define ENCODE_LEFT_1_Pin GPIO_PIN_6
-#define ENCODE_LEFT_1_GPIO_Port GPIOC
-#define ENCODE_LEFT_2_Pin GPIO_PIN_7
-#define ENCODE_LEFT_2_GPIO_Port GPIOC
+#define ENCODE_2_1_Pin GPIO_PIN_6
+#define ENCODE_2_1_GPIO_Port GPIOC
+#define ENCODE_2_2_Pin GPIO_PIN_7
+#define ENCODE_2_2_GPIO_Port GPIOC
 #define BUFFER_Pin GPIO_PIN_15
 #define BUFFER_GPIO_Port GPIOA
 #define OLED_DC_Pin GPIO_PIN_3
@@ -105,10 +105,10 @@ void Error_Handler(void);
 #define OLED_RES_GPIO_Port GPIOB
 #define OLED_SDA_Pin GPIO_PIN_5
 #define OLED_SDA_GPIO_Port GPIOB
-#define ENCODE_RIGHT_1_Pin GPIO_PIN_6
-#define ENCODE_RIGHT_1_GPIO_Port GPIOB
-#define ENCODE_RIGHT_2_Pin GPIO_PIN_7
-#define ENCODE_RIGHT_2_GPIO_Port GPIOB
+#define ENCODE_1_1_Pin GPIO_PIN_6
+#define ENCODE_1_1_GPIO_Port GPIOB
+#define ENCODE_1_2_Pin GPIO_PIN_7
+#define ENCODE_1_2_GPIO_Port GPIOB
 #define MPU_INT_Pin GPIO_PIN_9
 #define MPU_INT_GPIO_Port GPIOB
 
