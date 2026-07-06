@@ -63,6 +63,9 @@ project:
       files:
         - file: ../../Users/stm32f1xx_it.c
         - file: ../../Users/main.c
+        - file: ../../Users/pid.c
+        - file: ../../Users/motor.c
+        - file: ../../Users/encoder.c
         - file: ../../Drivers/CMSIS/Device/ST/STM32F1xx/Source/Templates/system_stm32f1xx.c
     - group: Drivers/SYSTEM
       files:
@@ -80,3 +83,5 @@ project:
         - file: ../../Drivers/STM32F1xx_HAL_Driver/Src/stm32f1xx_hal_rcc_ex.c
         - file: ../../Drivers/STM32F1xx_HAL_Driver/Src/stm32f1xx_hal_uart.c
         - file: ../../Drivers/STM32F1xx_HAL_Driver/Src/stm32f1xx_hal_usart.c
+        - file: ../../Drivers/STM32F1xx_HAL_Driver/Src/stm32f1xx_hal_tim.c
+        - file: ../../Drivers/STM32F1xx_HAL_Driver/Src/stm32f1xx_hal_tim_ex.c

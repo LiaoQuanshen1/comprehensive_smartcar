@@ -1,63 +1,94 @@
-/**
- ******************************************************************************
- * @file     main.c
- * @author   正点原子团队(ALIENTEK)
- * @version  V1.0
- * @date     2020-08-20
- * @brief    新建工程实验-HAL库版本 实验
- * @license  Copyright (c) 2020-2032, 广州市星翼电子科技有限公司
- ******************************************************************************
- * @attention
- * 
- * 实验平台:正点原子 STM32F103 开发板
- * 在线视频:www.yuanzige.com
- * 技术论坛:www.openedv.com
- * 公司网址:www.alientek.com
- * 购买地址:openedv.taobao.com
- ******************************************************************************
- */
-
 #include "./SYSTEM/sys/sys.h"
 #include "./SYSTEM/usart/usart.h"
 #include "./SYSTEM/delay/delay.h"
+#include "motor.h"
+#include "encoder.h"
+#include "pid.h"
 
-void led_init(void);                       /* LED初始化函数声明 */
+void led_init(void);
+void control_timer_init(void);
+
+TIM_HandleTypeDef g_tim2_control_handle;
+
+static pid_t g_left_speed_pid;
+static pid_t g_right_speed_pid;
+volatile int g_left_target_speed = 0;
+volatile int g_right_target_speed = 0;
+volatile int g_left_encoder_speed = 0;
+volatile int g_right_encoder_speed = 0;
+volatile int g_left_pwm = 0;
+volatile int g_right_pwm = 0;
 
 int main(void)
 {
-    HAL_Init();                              /* 初始化HAL库 */
-    sys_stm32_clock_init(RCC_PLL_MUL9);      /* 设置时钟, 72Mhz */
-    delay_init(72);                          /* 延时初始化 */
-    led_init();                              /* LED初始化 */
-    
-    while(1)
-    { 
-        HAL_GPIO_WritePin(GPIOB,GPIO_PIN_5,GPIO_PIN_SET);    /* PB5置1 */ 
-        HAL_GPIO_WritePin(GPIOE,GPIO_PIN_5,GPIO_PIN_RESET);  /* PE5置0 */ 
+    HAL_Init();
+    sys_stm32_clock_init(RCC_PLL_MUL9);
+    delay_init(72);
+
+    led_init();
+    motor_init();
+    encoder_init();
+
+    /*
+     * Speed unit: encoder counts per 10 ms.
+     * Start with target 0 for safety. Try 20 after checking motor direction.
+     */
+    pid_init(&g_left_speed_pid, 30.0f, 2.0f, 0.0f, 1000.0f, 3000.0f);
+    pid_init(&g_right_speed_pid, 30.0f, 2.0f, 0.0f, 1000.0f, 3000.0f);
+
+    control_timer_init();
+
+    while (1)
+    {
+        HAL_GPIO_TogglePin(GPIOB, GPIO_PIN_5);
         delay_ms(500);
-        HAL_GPIO_WritePin(GPIOB,GPIO_PIN_5,GPIO_PIN_RESET);  /* PB5置0 */
-        HAL_GPIO_WritePin(GPIOE,GPIO_PIN_5,GPIO_PIN_SET);    /* PE5置1 */
-        delay_ms(500); 
     }
 }
 
-/**
- * @brief       初始化LED相关IO口, 并使能时钟
- * @param       无
- * @retval      无
- */
 void led_init(void)
 {
     GPIO_InitTypeDef gpio_initstruct;
-    __HAL_RCC_GPIOB_CLK_ENABLE();                          /* IO口PB时钟使能 */
-    __HAL_RCC_GPIOE_CLK_ENABLE();                          /* IO口PE时钟使能 */
 
-    gpio_initstruct.Pin = GPIO_PIN_5;                      /* LED0引脚 */
-    gpio_initstruct.Mode = GPIO_MODE_OUTPUT_PP;            /* 推挽输出 */
-    gpio_initstruct.Pull = GPIO_PULLUP;                    /* 上拉 */
-    gpio_initstruct.Speed = GPIO_SPEED_FREQ_HIGH;          /* 高速 */
-    HAL_GPIO_Init(GPIOB, &gpio_initstruct);                /* 初始化LED0引脚 */
+    __HAL_RCC_GPIOB_CLK_ENABLE();
+    __HAL_RCC_GPIOE_CLK_ENABLE();
 
-    gpio_initstruct.Pin = GPIO_PIN_5;                      /* LED1引脚 */
-    HAL_GPIO_Init(GPIOE, &gpio_initstruct);                /* 初始化LED1引脚 */
+    gpio_initstruct.Pin = GPIO_PIN_5;
+    gpio_initstruct.Mode = GPIO_MODE_OUTPUT_PP;
+    gpio_initstruct.Pull = GPIO_PULLUP;
+    gpio_initstruct.Speed = GPIO_SPEED_FREQ_HIGH;
+    HAL_GPIO_Init(GPIOB, &gpio_initstruct);
+
+    gpio_initstruct.Pin = GPIO_PIN_5;
+    HAL_GPIO_Init(GPIOE, &gpio_initstruct);
+}
+
+void control_timer_init(void)
+{
+    __HAL_RCC_TIM2_CLK_ENABLE();
+
+    g_tim2_control_handle.Instance = TIM2;
+    g_tim2_control_handle.Init.Prescaler = 7200 - 1;
+    g_tim2_control_handle.Init.CounterMode = TIM_COUNTERMODE_UP;
+    g_tim2_control_handle.Init.Period = 100 - 1;
+    g_tim2_control_handle.Init.ClockDivision = TIM_CLOCKDIVISION_DIV1;
+    HAL_TIM_Base_Init(&g_tim2_control_handle);
+
+    HAL_NVIC_SetPriority(TIM2_IRQn, 2, 0);
+    HAL_NVIC_EnableIRQ(TIM2_IRQn);
+    HAL_TIM_Base_Start_IT(&g_tim2_control_handle);
+}
+
+void HAL_TIM_PeriodElapsedCallback(TIM_HandleTypeDef *htim)
+{
+    if (htim->Instance == TIM2)
+    {
+        g_left_encoder_speed = encoder_read_left();
+        g_right_encoder_speed = encoder_read_right();
+
+        g_left_pwm = pid_update(&g_left_speed_pid, g_left_target_speed, g_left_encoder_speed);
+        g_right_pwm = pid_update(&g_right_speed_pid, g_right_target_speed, g_right_encoder_speed);
+
+        motor_set_left(g_left_pwm);
+        motor_set_right(g_right_pwm);
+    }
 }
